@@ -5,6 +5,7 @@
 
 com.tencent.tmgp.sgame performance
 com.miHoYo.Yuanshen performance
+com.miHoYo.GenshinImpact performance
 com.tencent.tmgp.pubgmhd performance
 com.miHoYo.bh3.bilibili performance
 com.miHoYo.enterprise.NGHSoD performance
@@ -20,4 +21,4 @@ com.supercell.brawlstars performance
 com.ioncannon.cpuburn.gpugflops fast
 com.primatelabs.geekbench5 fast
 - powersave
-* performance
+* balance

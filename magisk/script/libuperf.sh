@@ -21,6 +21,17 @@ BASEDIR="$(dirname "$0")"
 . $BASEDIR/libcgroup.sh
 
 uperf_stop() {
+    local pid_file="$FLAG_PATH/perapp_watcher.pid"
+    if [ -f "$pid_file" ]; then
+        local wpid
+        wpid="$(cat "$pid_file" 2>/dev/null)"
+        if [ -n "$wpid" ] && [ -r "/proc/$wpid/cmdline" ]; then
+            if tr '\0' ' ' <"/proc/$wpid/cmdline" 2>/dev/null | grep -q "perapp_watcher.sh"; then
+                kill "$wpid" 2>/dev/null
+            fi
+        fi
+        rm -f "$pid_file"
+    fi
     killall uperf
 }
 
@@ -39,6 +50,15 @@ uperf_start() {
 
     # waiting for uperf initialization
     sleep 2
+    if [ ! -f "$FLAG_PATH/init_balance_done" ]; then
+        mkdir -p "$FLAG_PATH" "$USER_PATH"
+        local cur_mode
+        cur_mode="$(tr -d '\r\n ' <"$USER_PATH/cur_powermode.txt" 2>/dev/null)"
+        if [ ! -f "$USER_PATH/cur_powermode.txt" ] || [ -z "$cur_mode" ] || [ "$cur_mode" = "auto" ]; then
+            echo "balance" >"$USER_PATH/cur_powermode.txt"
+        fi
+        touch "$FLAG_PATH/init_balance_done"
+    fi
     # uperf shouldn't preempt foreground tasks
     rebuild_process_scan_cache
     change_task_cgroup "uperf" "background" "cpuset"

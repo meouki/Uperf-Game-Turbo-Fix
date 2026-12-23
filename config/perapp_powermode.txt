@@ -5,6 +5,7 @@
 
 com.tencent.tmgp.sgame performance
 com.miHoYo.Yuanshen performance
+com.miHoYo.GenshinImpact performance
 com.tencent.tmgp.pubgmhd performance
 com.miHoYo.bh3.bilibili performance
 com.miHoYo.enterprise.NGHSoD performance
