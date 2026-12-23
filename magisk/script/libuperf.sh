@@ -21,17 +21,6 @@ BASEDIR="$(dirname "$0")"
 . $BASEDIR/libcgroup.sh
 
 uperf_stop() {
-    local pid_file="$FLAG_PATH/perapp_watcher.pid"
-    if [ -f "$pid_file" ]; then
-        local wpid
-        wpid="$(cat "$pid_file" 2>/dev/null)"
-        if [ -n "$wpid" ] && [ -r "/proc/$wpid/cmdline" ]; then
-            if tr '\0' ' ' <"/proc/$wpid/cmdline" 2>/dev/null | grep -q "perapp_watcher.sh"; then
-                kill "$wpid" 2>/dev/null
-            fi
-        fi
-        rm -f "$pid_file"
-    fi
     killall uperf
 }
 

@@ -37,4 +37,3 @@ sh $SCRIPT_PATH/powercfg_once.sh
 sh $SCRIPT_PATH/platform_special.sh
 sh $SCRIPT_PATH/miui_migt.sh
 uperf_start
-sh $SCRIPT_PATH/perapp_watcher.sh >/dev/null 2>&1 &
