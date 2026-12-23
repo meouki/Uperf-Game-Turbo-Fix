@@ -176,9 +176,29 @@ get_top_pkg() {
 }
 
 last_state=""
+last_written_mode=""
+paused_logged=0
 log_msg "watcher started (pid=$$)"
 
 while true; do
+    cur_mode="$(tr -d '\r\n ' <"$MODE_FILE" 2>/dev/null)"
+
+    if [ "$cur_mode" = "auto" ]; then
+        if [ "$paused_logged" -eq 1 ]; then
+            log_msg "auto mode enabled, resuming per-app switching"
+            paused_logged=0
+        fi
+        last_written_mode=""
+    elif [ -z "$last_written_mode" ] || [ "$cur_mode" != "$last_written_mode" ]; then
+        if [ "$paused_logged" -eq 0 ]; then
+            log_msg "manual mode (${cur_mode:-<empty>}), pausing per-app switching"
+            paused_logged=1
+        fi
+        last_written_mode=""
+        sleep "$SCREEN_ON_INTERVAL" 2>/dev/null || sleep 2
+        continue
+    fi
+
     cur_sig="$(get_conf_sig)"
     if [ "$cur_sig" != "$CONF_SIG" ]; then
         load_rules "$cur_sig"
@@ -200,9 +220,9 @@ while true; do
         fi
     fi
 
-    cur_mode="$(tr -d '\r\n ' <"$MODE_FILE" 2>/dev/null)"
     if [ "$target_mode" != "$cur_mode" ]; then
         echo "$target_mode" >"$MODE_FILE"
+        last_written_mode="$target_mode"
         log_msg "$state_label: ${cur_mode:-<empty>} -> $target_mode"
     elif [ "$state_label" != "$last_state" ]; then
         last_state="$state_label"
